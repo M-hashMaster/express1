@@ -1,46 +1,40 @@
 import TaskModel from "../../DB/models/task.model.js"
 
-export const createTask = async (req, res) => {
-    try {
-        const { title, description, priority, status,dueDate } = req.body;
+export const createTask = async (req, res, next) => {
+   
+        const { title, description, priority, status,dueDate , assignedTo,collaborators } = req.body;
         const Task = await TaskModel.create({
             title,
             description,
           priority,
           status,
-          dueDate 
+          dueDate,
+          assignedTo,
+          collaborators
         })
         if (!Task) {
-            return res.status(400).json('fail to create Task try again later')
+            return next(new Error('fail to create Task try again later' ))
         }
         return res.status(201).json(Task)
-    } catch (error) {
-        return res.status(500).json({
-            message: error.message
-          });    
     }
-}
 
-export const getTaskById = async (req, res) => {
-  try {
+
+export const getTaskById = async (req, res, next) => {
+
     const TaskId = req.params.id;  
  
     const Task = await TaskModel.findById(TaskId)
     if (!Task) {
-     return res.status(404).json('Not found')
+     return next(new Error('Not found',{cause:404}))
   }
     return  res.status(201).json(Task)
 
-  } catch (error) {
-    return res.status(500).json({
-        message: error.message
-      });
-  }
+  
   
   }
 
-export const updateTask = async (req, res) => {
-    try {
+export const updateTask = async (req, res, next) => {
+    
       const TaskId = req.params.id;
       const data = req.body;
   console.log(TaskId);
@@ -51,40 +45,26 @@ export const updateTask = async (req, res) => {
       );
   
       if (result.matchedCount === 0) {
-        return res.status(404).json({
-          message: "Task not found"
-        });
+        return next(new Error('Task Not found',{cause:404}))
       }
       return res.status(200).json({
         message: "Task updated successfully"
       });
   
-    } catch (error) {
-      return res.status(500).json({
-        message: error.message
-      });
-    }
+    
   };  
   
-export  const deleteTask = async (req, res) => {
+export  const deleteTask = async (req, res, next) => {
  
- try {
     const TaskId = req.params.id;
   
     const Task = await TaskModel.deleteOne({_id:TaskId});
   
     if (!Task) {
-      return res.status(404).json({
-        message: "Task not found"
-      });
+      return next(new Error('Task Not found',{cause:404}))
     }
   
     return res.status(200).json({ message: "Task deleted successfully"});
- } catch (error) {
-    return res.status(500).json({
-        message: error.message
-      });
- }
    
   };
   
